@@ -111,7 +111,9 @@ Because training the donor repair had itself cost 3,686,400 presentations, savin
 
 ## Discussion {#sec-limits}
 
-<span id="sec-conclusion"></span>The output-only fits inherited the donor's input directions and its trained output vectors. How much did the input directions themselves contribute? Two output-only fits starting from zero outputs, one with donor inputs and one with norm-matched random inputs, would test that question from identical initial updates.
+<span id="sec-conclusion"></span>In these fine-tunes of one recipe, the donor repair recovered more of the excess Dutch loss as an initialization for refitting than as fixed directions whose strengths were fitted. Even after the expanded scalar search, scalar-only fitting left part of the excess Dutch loss in place on both targets; donor initialization removed nearly all of it. Against fresh fitting, donor initialization mattered at the smallest setting tested (few fit tokens and few steps), but at the full budget its lead lay inside the prespecified equivalence band. Training only the donor's output vectors already closed most of the gap between scalar-only fitting and donor initialization, which leaves open what the donor's input directions contributed.
+
+The output-only fits inherited the donor's input directions and its trained output vectors. How much did the input directions themselves contribute? Two output-only fits starting from zero outputs, one with donor inputs and one with norm-matched random inputs, would test that question from identical initial updates.
 
 Bushnaq scaled a German-related component from a decomposition of this same model's base weights [@bushnaq2026interpreting; @bushnaq2026exploration]. Here the directions came from fitting a repair to Dutch text. A corresponding test for a decomposition-derived component would compare its attainable training loss with that of a trainable update under a common rank and norm budget.
 

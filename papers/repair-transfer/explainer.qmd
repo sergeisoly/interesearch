@@ -24,8 +24,12 @@ English, French, Spanish and Italian predictions. The objective omitted Dutch, w
 A **repair** is a weight update fit to restore the original Dutch predictions and keep the fine-tuned
 predictions in the other five languages. [Goodfire’s model](https://www.goodfire.com/research/interpreting-lm-parameters) · [Selective editing](../selective-editing/explainer.qmd)
 
-Starting from an earlier repair helped most with little fitting text and few steps. At the largest
-budget, a repair trained from scratch nearly caught up.
+On two new fine-tunes of the same recipe, reusing an earlier repair worked better as a starting point
+for further training than as fixed directions whose strengths were fitted. Refitting from the earlier
+repair’s values recovered 11.3 and 20.4 percentage points more of the excess Dutch loss than fitting
+only those strengths. Compared with training a repair from scratch, starting from the earlier repair
+helped most with little fitting text and few steps, but at the largest budget a repair trained from
+scratch nearly caught up.
 
 ## Three ways to fit a repair {#the-same-starting-repair-two-ways-to-reuse-it}
 
