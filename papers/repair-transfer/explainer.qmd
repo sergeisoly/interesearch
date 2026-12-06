@@ -95,7 +95,7 @@ the base model’s level. I evaluated the selected repairs on **92 Europarl sess
 fitting and checkpoint selection.
 
 At each budget, the methods use the same fitting text, measured in **fit tokens** (distinct prediction
-positions); a step cap sets the latest checkpoint eligible for selection.
+positions), and a step cap sets the latest checkpoint eligible for selection.
 
 ```{=html}
 <figure class="explainer-figure repair-results" aria-labelledby="repair-full-caption">
@@ -137,7 +137,8 @@ checks. Other coefficients could recover more under the same repair size limit. 
 
 With **256 fit tokens and a 50-step cap**, donor initialization led fresh fitting by **4.4** and
 **4.1 percentage points** on the primary and replication targets. At **2,048 fit tokens and a 600-step cap**,
-the leads fell to **1.1** and **1.4 points**. The smaller budget included one fresh-fitting seed.
+the leads fell to **1.1** and **1.4 points**. The smaller budget included one fresh-fitting seed, and the leads at
+the larger budget are measured against the first of two seeds.
 
 Across the regular search, recovery from scalar-only fitting stayed within **86.9–87.4%** on the primary target
 and **76.3–77.4%** on the replication target.

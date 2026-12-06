@@ -21,8 +21,10 @@ abstract: |
   languages better than the comparators at similar target cross-entropy increases. The VPD
   edits raised related-language cross-entropy by 0.0003–0.0053 nat/token, compared with
   0.027–0.876 nat/token for rank-one LoRA, full-matrix fine-tuning and neuron edits. On English,
-  rank-one LoRA and full-matrix fine-tuning both achieved lower KL divergence from the base model
-  than VPD did, preserving the quantity their training objectives directly penalized.
+  rank-one LoRA and full-matrix fine-tuning both had lower KL divergence from the base model, the
+  quantity they penalized during training, than the VPD edits. Earlier work had identified the
+  German subcomponent with Dutch performance in view. How much the decomposition contributes and
+  whether the selection rule transfers to new languages remain open.
 citation:
   type: article
   id: solovev2026selective
@@ -81,10 +83,14 @@ interpret.
 
 adVersarial Parameter Decomposition (VPD) approximates weight matrices with sums of rank-one
 *subcomponents*. It rewards approximations that can use few subcomponents on a given input
-[@bushnaq2026interpreting, sec. 2].[^vpd-editing] Bushnaq used a subcomponent's interpretation label to select a
-direction that suppressed German with little change in English, French or Spanish, though Italian
-prediction also worsened [@bushnaq2026exploration]. The selector tested here ranks directions
-numerically using only target and English text. For German, Spanish and French targets, the
+[@bushnaq2026interpreting, sec. 2].[^vpd-editing] With an objective covering only German and English
+text, Bushnaq fine-tuned a single scalar, the prefactor of one German-related subcomponent chosen by
+its autointerp label. German prediction fell to chance with little change in English, French or
+Spanish, though Italian was heavily damaged [@bushnaq2026exploration]. Rank-one LoRA fine-tunes
+trained on the same objective damaged French, Spanish and Italian, though Bushnaq expects LoRA to do
+better once the languages to preserve are included in its objective. The selector tested here ranks
+directions numerically using only target and English text, for edits matched on target damage with
+one closely related language tested per target. For German, Spanish and French targets, the
 corresponding tests of collateral damage use Dutch, Portuguese and Italian. Figures and tables call
 this second language in each pair *protected*.
 
@@ -96,9 +102,9 @@ full-matrix fine-tuning and neuron edits. In an exploratory development-date che
 training and wider learning-rate grids, VPD still caused less related-language damage than rank-one
 LoRA and full-matrix fine-tuning in all 12 comparisons. On English text, rank-one LoRA and
 full-matrix fine-tuning each preserved the full prediction distribution better than VPD, achieving
-lower English KL divergence in all 18 comparisons on the new dates. For someone choosing an editing
+lower English KL divergence in all 18 post hoc comparisons on the new dates. For someone choosing an editing
 method without related-language training data, the VPD subcomponent edits in this model better spared
-unmonitored related languages at the cost of higher English KL divergence than the learned updates.
+the related languages at the cost of higher English KL divergence than the learned updates.
 
 ## Methods {#sec-setup}
 
@@ -212,7 +218,7 @@ $D_{\mathrm{KL}}(p_{\mathrm{base}}\,\|\,p_{\mathrm{edit}})$, which measures the 
 full prediction distribution. In this post hoc comparison, LoRA and full-matrix fine-tuning, whose
 objectives directly penalized English KL, each preserved English predictions better than VPD in all
 18 target–dose–draw comparisons on the new dates. The VPD edits' mean English KL was below 0.001
-nat/token on the new dates (@tbl-effects); on the related languages, all 18 simultaneous intervals
+nat/token on the new dates (@tbl-effects). On the related languages, all 18 simultaneous intervals
 for VPD minus comparator KL lay below zero.
 
 ```{=latex}
@@ -257,38 +263,41 @@ the English CE limit. These controls leave the decomposition's contribution open
 
 ## Discussion {#sec-limits}
 
-The spillover into related languages seen when removing parameters important for Spanish
-[@zhang2024unveiling] recurred across rank-one LoRA, full-matrix fine-tuning and neuron edits, yet
-single VPD subcomponent edits kept related-language rises to 0.0003–0.0053 nat/token. Bushnaq's
-label-selected German direction spared English, French and Spanish but worsened Italian
-[@bushnaq2026exploration]. Here numeric selection from target and English text alone kept
-related-language damage low across all three pairs, although Bushnaq's direction caused less Dutch
-damage than the one selected here. In the VPD report's emoticon experiment, a LoRA update trained on
-947 examples outperformed a manual write-vector edit on both off-target KL measures
-[@bushnaq2026interpreting, sec. 6]. For these language pairs, rank-one LoRA and full-matrix
-fine-tuning again achieved lower KL divergence on the penalized English text, but the VPD
-subcomponent edits caused less damage on the unpenalized related languages.
+The spillover into related languages that Zhang et al. saw when removing parameters important for
+Spanish [@zhang2024unveiling] recurred here across rank-one LoRA, full-matrix fine-tuning and neuron
+edits. For German, Bushnaq had already found that fine-tuning a single subcomponent left French and
+Spanish almost unchanged, but rank-one LoRA fine-tunes on the same objective damaged them
+[@bushnaq2026exploration]. On new dates at matched target damage, I found the same ordering across
+three language pairs with one related language tested per target, using rank-one LoRA, full-matrix
+fine-tuning and neuron edits as comparators. The three subcomponents selected by the numeric rule had low
+related-language damage in all three pairs, though Bushnaq's German subcomponent caused less Dutch
+damage than the one selected here in a post hoc scan on development dates at the lower calibration
+target. In the VPD report's emoticon experiment, the LoRA's training loss was equivalent to the
+off-target KL measures it won on [@bushnaq2026interpreting, sec. 6]. Likewise, on the new dates,
+rank-one LoRA and full-matrix fine-tuning had lower English KL divergence, the quantity their
+objectives penalized, and the VPD subcomponent edits caused less damage on the related languages,
+which no objective penalized.
 
 ### Scope {#sec-scope}
 
 ::: {#sec-conclusion}
 
 The six fixed VPD subcomponent edits spared related-language predictions better than the tested
-comparators at similar mean target damage. The learned updates better preserved English
-predictions, whose change their objectives directly penalized; providing those objectives with
-related-language examples could change this ordering. Each estimate comes from three training draws with one seed
+comparators at similar mean target damage. The learned updates had lower English KL divergence, the quantity their
+objectives penalized, and providing those objectives with related-language examples could change the
+ordering on the related languages. Each main contrast comes from three overlapping training draws with one seed
 each and one fixed VPD edit per language at each calibration target, with simultaneous 95% intervals
 that resample only session dates. Earlier work had identified the German direction with Dutch
 performance in view. Confirmation tests these edits on new parliamentary text in one
-model, leaving open how the selector performs on new languages or models and whether the directions
+model, leaving open how much the decomposition contributes, how the selector performs on new languages or models and whether the directions
 implement a language-specific mechanism.
 
 :::
 
 ::: {#sec-reproduction}
 
-**Code and data.** Per-date measurements support a replay of the analysis, including the post hoc
-window checks. Rerunning the confirmatory model evaluation requires the
+**Code and data.** Per-date measurements support a replay of the analysis, including the post hoc window checks
+and the post hoc scan of the two German directions. Rerunning the confirmatory model evaluation requires the
 unpublished text windows.
 [Study guide](https://github.com/sergeisoly/interesearch/blob/v0.3.0/papers/guides/selective-editing.md)
 
