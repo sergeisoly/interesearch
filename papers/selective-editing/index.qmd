@@ -2,7 +2,7 @@
 image: ../social-card.png
 description: "A matched-effect comparison of language edits, measuring collateral changes on related languages and English."
 title: "Selective Language Damage with Parameter-Decomposition Subcomponents"
-subtitle: "Version 0.2.0 · First published 14 October 2026 · Updated 18 November 2026"
+subtitle: "Version 0.2.1 · First published 14 October 2026 · Updated 6 December 2026"
 author:
   - name: Sergei Solovev
     affiliation: Independent researcher
@@ -28,8 +28,8 @@ abstract: |
 citation:
   type: article
   id: solovev2026selective
-  issued: 2026-11-18
-  note: "Version 0.2.0"
+  issued: 2026-12-06
+  note: "Version 0.2.1"
   pdf-url: https://sergeisoly.github.io/interesearch/selective-editing/index.pdf
 format:
   html:
@@ -378,15 +378,15 @@ outcomes and validation effects already known.
 ::: {.content-visible when-format="html"}
 
 <details>
-<summary>Cite this version (0.2.0)</summary>
+<summary>Cite this version (0.2.1)</summary>
 
 ```bibtex
 @misc{solovev2026selective,
   author = {Solovev, Sergei},
   title  = {Selective Language Damage with Parameter-Decomposition Subcomponents},
   year   = {2026},
-  month  = nov,
-  note   = {Version 0.2.0},
+  month  = dec,
+  note   = {Version 0.2.1},
   url    = {https://sergeisoly.github.io/interesearch/selective-editing/}
 }
 ```

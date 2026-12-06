@@ -2,7 +2,7 @@
 image: ../social-card.png
 description: "Reusing learned repairs across fine-tunes trained on data from the same distribution."
 title: "Repair transfer"
-subtitle: "First published 14 October 2026 · Updated 18 November 2026"
+subtitle: "First published 14 October 2026 · Updated 6 December 2026"
 format:
   html:
     embed-resources: true

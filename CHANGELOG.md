@@ -1,5 +1,9 @@
 # Changelog
 
+## Papers 0.2.1 — 2026-12-06
+
+The abstracts of both papers have been rebuilt to open with the question, and a closing paragraph of findings has been added to each Introduction. Each Discussion connects the results to the prior work cited in the Introduction, and the selective-editing paper now describes Bushnaq's German experiment alongside its LoRA comparison. The repair-transfer paper has gained a concluding paragraph, and the limitations state how many runs underlie the estimates and what the intervals resample. Method and target names have been unified across the papers, summaries and overview, and the repair-transfer summary begins with both main results. No new experiments were run, the numerical results have not changed, and the software remains at version 0.3.0.
+
 ## Papers 0.2.0 — 2026-11-18
 
 Both papers and summaries have been revised since their first publication on 14 October 2026. The selective-editing figures show achieved target effects alongside related-language damage. The selective paper adds a session-level check and an archived comparison with Bushnaq’s German component. The primary repair table reports both targets and their paired intervals. Two retrospective repair analyses measure Portuguese spillover and sensitivity to the reference and tolerance used in cost comparisons. The research overview now shows measured results from each study.

@@ -2,7 +2,7 @@
 image: ../social-card.png
 description: "Comparing the effects of language-model weight edits on a target language and its close relative."
 title: "Selective language editing"
-subtitle: "First published 14 October 2026 · Updated 18 November 2026"
+subtitle: "First published 14 October 2026 · Updated 6 December 2026"
 format:
   html:
     embed-resources: true
