@@ -168,13 +168,13 @@ ul.task-list li input[type="checkbox"] {
 <header class="research-hero">
   <h1>Some Studies of Language Model Weight Edits</h1>
   <p>I tested how weight edits affect predictions across languages and whether a correction learned for one fine-tune can help another.</p>
-  <p class="research-dates">First published <time datetime="2026-10-14">14 October 2026</time> · Updated <time datetime="2026-11-18">18 November 2026</time></p>
+  <p class="research-dates">First published <time datetime="2026-10-14">14 October 2026</time> · Updated <time datetime="2026-12-06">6 December 2026</time></p>
 </header>
 
 <section class="research-story" aria-labelledby="selective-editing">
   <div class="research-story-copy">
     <h2 id="selective-editing" class="anchored">Selective language editing</h2>
-    <p>Worsening a model’s German predictions also affected its Dutch. How much depended on the edit. Across three language pairs, changing one weight subcomponent did the least damage to the related language when the edits were calibrated to the same target loss increase on validation text. LoRA and full-matrix fine-tuning preserved English predictions better.</p>
+    <p>When an edit worsened a model’s German predictions, the amount of damage that carried over to Dutch depended on the edit. Across three language pairs, changing one weight subcomponent did the least damage to the related language when the edits were calibrated to the same target loss increase on validation text. Compared with the subcomponent edits, LoRA and full-matrix fine-tuning had lower English KL divergence, the quantity they penalized during training.</p>
     <nav class="research-study-links" aria-label="Selective language editing resources">
       <a class="research-main-link" href="./selective-editing/explainer.html">Short summary <span aria-hidden="true">→</span></a>
       <a href="./selective-editing/index.html">Paper</a>
@@ -183,7 +183,7 @@ ul.task-list li input[type="checkbox"] {
     </nav>
   </div>
   <figure class="research-result figure" aria-labelledby="selective-result-title">
-    <p class="research-result-title" id="selective-result-title">Extra prediction loss in related languages (nats/token)</p>
+    <p class="research-result-title" id="selective-result-title">Extra prediction loss in related languages (nat/token)</p>
     <!-- Each decade from 0.0001 to 1 occupies one quarter of the axis. Source: selective article, Results. -->
     <div class="research-interval-row">
       <span>Subcomponent edits</span><strong>0.0003–0.0053</strong>
@@ -221,10 +221,10 @@ ul.task-list li input[type="checkbox"] {
 <thead>
 <tr class="header">
 <td></td>
-<th data-quarto-table-cell-role="th" scope="col">First<br>
-fine-tune</th>
-<th data-quarto-table-cell-role="th" scope="col">Second<br>
-fine-tune</th>
+<th data-quarto-table-cell-role="th" scope="col">Primary<br>
+target</th>
+<th data-quarto-table-cell-role="th" scope="col">Replication<br>
+target</th>
 </tr>
 </thead>
 <tbody>
@@ -239,7 +239,7 @@ fine-tune</th>
 <td>99%</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th" scope="row">Start from scratch</th>
+<th data-quarto-table-cell-role="th" scope="row">Start from scratch (first of two seeds)</th>
 <td>97%</td>
 <td>97%</td>
 </tr>

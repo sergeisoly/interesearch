@@ -4814,7 +4814,7 @@ display: table;
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Selective language editing</h1>
-<p class="subtitle lead">First published 14 October 2026 · Updated 18 November 2026</p>
+<p class="subtitle lead">First published 14 October 2026 · Updated 6 December 2026</p>
 </div>
 
 <div>
@@ -4840,9 +4840,9 @@ display: table;
 <p><a href="../selective-editing/index.html">Paper</a> · <a href="index.pdf">PDF</a> · <a href="https://github.com/sergeisoly/interesearch/blob/main/papers/guides/selective-editing.md">GitHub</a></p>
 </div>
 <div class="visual-intro">
-<p>A language model uses the same weights across languages. If an edit makes the model worse at predicting the next token in German, how much of that damage carries over to Dutch?</p>
-<p>Lucius Bushnaq weakened German predictions by editing one subcomponent in <a href="https://www.goodfire.com/research/interpreting-lm-parameters">Goodfire’s four-layer, 67-million-parameter model</a>. I used the same model and decomposition to test German–Dutch, Spanish–Portuguese and French–Italian. <a href="https://www.lesswrong.com/posts/ieoWstubDQWLrMnhH/exploration-fine-tuning-with-parameter-decomposition">Bushnaq’s experiment</a></p>
-<p>On new text, the subcomponent edits did less damage to the related languages than the three comparators. LoRA and full-matrix fine-tuning kept English predictions closer to the original model’s.</p>
+<p>When an edit makes a language model worse at predicting the next token in German, how much of that damage carries over to Dutch through their shared weights?</p>
+<p>Lucius Bushnaq weakened German predictions by scaling one subcomponent, a single piece from a decomposition of the weight matrices in <a href="https://www.goodfire.com/research/interpreting-lm-parameters">Goodfire’s four-layer, 67-million-parameter model</a>. Using the same model and decomposition, I test such subcomponent edits on German–Dutch, Spanish–Portuguese and French–Italian, targeting the first language in each pair. I compare those edits against training an update to one matrix, training updates across the model’s weight matrices and reducing weights for neurons that activate more on target text than on English. <a href="https://www.lesswrong.com/posts/ieoWstubDQWLrMnhH/exploration-fine-tuning-with-parameter-decomposition">Bushnaq’s experiment</a></p>
+<p>On new text, the subcomponent edits did less damage to the related languages than any of the three alternatives when matched on how much they worsened the target language. Across the full next-token distribution, both trained methods kept English predictions closer to the base model’s than the subcomponent edits did.</p>
 </div>
 <section id="edit-one-rank-one-subcomponent" class="level2">
 <h2 class="anchored" data-anchor-id="edit-one-rank-one-subcomponent">Edit one rank-one subcomponent</h2>
@@ -4894,7 +4894,7 @@ W_{\mathrm{edited}} = (W-A) + cA.
     </div>
     <svg id="matrix-output-space" tabindex="0" role="img" aria-label="Toy model output in three dimensions" aria-describedby="matrix-output-reading matrix-orbit-help"></svg>
     <ul class="matrix-output-legend" aria-label="Output markers">
-      <li><span class="matrix-zero-symbol" aria-hidden="true"></span>Component removed (<i>c</i> = 0)</li>
+      <li><span class="matrix-zero-symbol" aria-hidden="true"></span>Subcomponent removed (<i>c</i> = 0)</li>
       <li><span class="matrix-one-symbol" aria-hidden="true"></span>Original (<i>c</i> = 1)</li>
       <li><span class="matrix-now-symbol" aria-hidden="true"></span>Current output</li>
     </ul>
@@ -5034,7 +5034,7 @@ W_{\mathrm{edited}} = (W-A) + cA.
 </section>
 <section id="what-changed-in-english" class="level2">
 <h2 class="anchored" data-anchor-id="what-changed-in-english">How much did English predictions change?</h2>
-<p>All edits in the main comparison passed the English loss limit. That loss uses the probability of the observed next token. <strong>KL divergence</strong> compares the full next-token distributions of the original and edited models. LoRA and full-matrix fine-tuning penalized English KL during training. In the post hoc analysis, both had lower English KL than VPD for every language and calibration level on the new dates.</p>
+<p>All edits in the main comparison passed the English loss limit, which uses the probability of the observed next token; <strong>KL divergence</strong> compares the full next-token distributions of the base and edited models. LoRA and full-matrix fine-tuning, which penalized English KL during training, both had lower English KL than VPD for every language and calibration target in the post hoc analysis on the new dates.</p>
 <figure class="visual-figure figure" aria-label="English prediction change relative to the original model">
   <div id="visual-english-interactive" hidden>
     <div class="visual-controls">
@@ -5055,9 +5055,9 @@ W_{\mathrm{edited}} = (W-A) + cA.
   <div id="visual-english-fallback">
     <p>See the <a href="index.html#sec-english">paper&#39;s English comparison</a> for the measurements for all four methods.</p>
   </div>
-  <figcaption id="visual-english-caption"><span class="plot-key">Lines span the three training subsets. KL is measured from the original model to the edited model.</span></figcaption>
+  <figcaption id="visual-english-caption"><span class="plot-key">Lines span the three training subsets. KL is measured from the base model to the edited model.</span></figcaption>
 </figure>
-<p>Mean English KL was below <strong>0.001 nat/token</strong> for every VPD edit. For scale, the KL from a fair coin (<strong>50%/50%</strong>) to a <strong>52%/48%</strong> coin is about <strong>0.00080</strong>. The German VPD edit at the 1 nat/token level had a mean KL of <strong>0.00077</strong>. Individual contexts can have higher KL than the mean.</p>
+<p>On the new dates, mean English KL was below <strong>0.001 nat/token</strong> for every VPD edit. For scale, the KL from a fair coin (<strong>50%/50%</strong>) to a <strong>52%/48%</strong> coin is about <strong>0.00080</strong>. The German VPD edit at the 1 nat/token level had a mean KL of <strong>0.00077</strong>. Individual contexts can have higher KL than the mean.</p>
 <p><a href="../selective-editing/index.html#sec-setup">Methods</a> and <a href="../selective-editing/index.html#sec-limits">study limitations</a> in the paper.</p>
 <script type="application/json" id="visual-selective-data">
 {

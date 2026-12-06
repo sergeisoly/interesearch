@@ -4723,7 +4723,7 @@ color: var(--research-muted);
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <h1 class="title">Repair transfer</h1>
-<p class="subtitle lead">First published 14 October 2026 · Updated 18 November 2026</p>
+<p class="subtitle lead">First published 14 October 2026 · Updated 6 December 2026</p>
 </div>
 
 <div>
@@ -4750,15 +4750,15 @@ color: var(--research-muted);
 </div>
 <div class="visual-explainer explainer-repair">
 <p>Can a repair learned on one fine-tune help the next? I fine-tuned Goodfire’s four-layer, 67-million-parameter language model to raise German next-token loss while penalizing changes to English, French, Spanish and Italian predictions. The objective omitted Dutch, whose loss rose too. A <strong>repair</strong> is a weight update fit to restore the original Dutch predictions and keep the fine-tuned predictions in the other five languages. <a href="https://www.goodfire.com/research/interpreting-lm-parameters">Goodfire’s model</a> · <a href="../selective-editing/explainer.html">Selective editing</a></p>
-<p>Starting from an earlier repair helped most with little fitting text and few steps. At the largest budget, a repair trained from scratch nearly caught up.</p>
+<p>On two new fine-tunes of the same recipe, reusing an earlier repair worked better as a starting point for further training than as fixed directions whose strengths were fitted. Refitting from the earlier repair’s values recovered 11.3 and 20.4 percentage points more of the excess Dutch loss than fitting only those strengths. Compared with training a repair from scratch, starting from the earlier repair helped most with little fitting text and few steps, but at the largest budget a repair trained from scratch nearly caught up.</p>
 <section id="the-same-starting-repair-two-ways-to-reuse-it" class="level2">
 <h2 class="anchored" data-anchor-id="the-same-starting-repair-two-ways-to-reuse-it">Three ways to fit a repair</h2>
-<p>The two <strong>targets</strong> reuse a repair learned on one earlier fine-tune, the <strong>donor</strong>. All three fine-tunes used the same base model and recipe, with different seeds and samples of Europarl text.</p>
-<p>The repair adds a <strong>rank-one update</strong> <span class="math inline">\(E=ba^\top\)</span> to each of 24 weight matrices. The input vector <span class="math inline">\(a\)</span> reads one scalar <span class="math inline">\(a^\top x\)</span> from <span class="math inline">\(x\)</span>. The output vector <span class="math inline">\(b\)</span> writes the correction <span class="math inline">\(Ex=b(a^\top x)\)</span>.</p>
+<p>The <strong>primary target</strong> and the <strong>replication target</strong> reuse a repair learned on one earlier fine-tune, the <strong>donor</strong>. All three fine-tunes used the same base model and recipe, with different seeds and samples of Europarl text.</p>
+<p>The repair adds a <strong>rank-one update</strong> <span class="math inline">\(E=ba^\top\)</span> to each of 24 weight matrices, in which the input vector <span class="math inline">\(a\)</span> reads one scalar <span class="math inline">\(a^\top x\)</span> from <span class="math inline">\(x\)</span> and the output vector <span class="math inline">\(b\)</span> writes the correction <span class="math inline">\(Ex=b(a^\top x)\)</span>.</p>
 <ul>
-<li><strong>Scalar-only fitting</strong> learns one multiplier per matrix to rescale or reverse the donor’s correction along the same line.</li>
+<li><strong>Scalar-only fitting</strong> learns one multiplier per matrix to scale or reverse the donor’s correction along the same line.</li>
 <li><strong>Donor initialization</strong> refits both vectors from their donor values. Their lengths and directions can change.</li>
-<li><strong>Fresh initialization</strong> also fits both vectors. It starts with a random input vector and a zero output vector in each matrix.</li>
+<li><strong>Fresh fitting</strong> also trains both vectors. It starts with a random input vector and a zero output vector in each matrix.</li>
 </ul>
 <style type="text/css">.repair-method [hidden] { display: none !important; }
 .repair-method figcaption { margin: 0 0 1rem; text-align: left; }
@@ -4808,9 +4808,9 @@ border-radius: 5px;
   <figcaption id="repair-transfer-diagram-caption">In this example, <i>x</i> is fixed and <i>a</i> has unit length.</figcaption>
   <div id="repair-method-live" hidden>
     <div class="explainer-method-controls" role="group" aria-label="Repair fitting method" id="repair-method-controls">
-      <button type="button" data-repair-method="strengths" aria-pressed="true">Scalar coefficients only</button>
+      <button type="button" data-repair-method="strengths" aria-pressed="true">Scalar-only fitting</button>
       <button type="button" data-repair-method="donor_init" aria-pressed="false">Donor initialization</button>
-      <button type="button" data-repair-method="fresh" aria-pressed="false">Fresh initialization</button>
+      <button type="button" data-repair-method="fresh" aria-pressed="false">Fresh fitting</button>
     </div>
     <p id="repair-method-copy" aria-live="polite"></p>
     <div class="repair-method-sliders">
@@ -5072,15 +5072,15 @@ window.ResearchOrbit = (() => {
 <section id="keeping-the-directions-leaves-damage-behind" class="level2">
 <h2 class="anchored" data-anchor-id="keeping-the-directions-leaves-damage-behind">Refitting the vectors recovers more</h2>
 <p><strong>Recovery</strong> is the share of extra Dutch prediction loss the repair removes. At 100%, loss is back at the base model’s level. I evaluated the selected repairs on <strong>92 Europarl session dates</strong> separate from fitting and checkpoint selection.</p>
-<p>At each budget, the methods use the same fitting text. <strong>Fit tokens</strong> count distinct prediction positions. A step cap sets the latest checkpoint eligible for selection.</p>
+<p>At each budget, the methods use the same fitting text, measured in <strong>fit tokens</strong> (distinct prediction positions), and a step cap sets the latest checkpoint eligible for selection.</p>
 <figure class="explainer-figure repair-results figure" aria-labelledby="repair-full-caption">
-  <figcaption id="repair-full-caption">Dutch loss above baseline (nat/token) and recovery (%) at 2,048 fit tokens. Regular runs had a 600-step cap. Scalar fitting had two additional runs.</figcaption>
+  <figcaption id="repair-full-caption">Dutch loss above baseline (nat/token) and recovery (%) at 2,048 fit tokens, with a 600-step cap for regular runs. The expanded scalar search added two runs to scalar-only fitting; fresh fitting shows the first of the two seeds run at this budget.</figcaption>
   <div id="repair-full-chart" hidden>
     <p class="repair-loss-key">Zero = base model. Dashed line = unrepaired fine-tune.</p>
     <div class="repair-loss-controls" role="group" aria-label="Inspect a repair on both targets">
       <button type="button" data-repair-inspect="strengths" aria-pressed="false">Expanded scalar search</button>
       <button type="button" data-repair-inspect="donor_init" aria-pressed="true">Donor initialization</button>
-      <button type="button" data-repair-inspect="fresh" aria-pressed="false">First fresh start</button>
+      <button type="button" data-repair-inspect="fresh" aria-pressed="false">Fresh fitting</button>
     </div>
     <div id="repair-loss-panels" class="repair-panel-pair"></div>
     <p id="repair-loss-detail" class="repair-inspection" aria-live="polite" aria-atomic="true"></p>
@@ -5128,7 +5128,7 @@ window.ResearchOrbit = (() => {
 98.8% [98.1, 99.4]</td>
 </tr>
 <tr class="odd">
-<th data-quarto-table-cell-role="th" scope="row">First fresh start</th>
+<th data-quarto-table-cell-role="th" scope="row">Fresh fitting</th>
 <td>0.0053<br>
 97.2% [96.5, 97.8]</td>
 <td>0.0050<br>
@@ -5141,24 +5141,24 @@ window.ResearchOrbit = (() => {
 </figure>
 <p id="repair-full-primary" class="explainer-finding">Donor initialization improved recovery over the expanded scalar
 search by 11.3 percentage points on the primary target (95% paired interval [10.0, 12.7]) and 20.4 points
-on replication ([19.0, 21.7]). Both intervals exceeded the study&#39;s 3-point margin.</p>
-<p>The donor-initialized and scalar-only repairs preserved the German effect and passed the other readout checks. Other coefficients could recover more under the same repair size limit. <a href="../repair-transfer/index.html#sec-app-checks">Expanded scalar search</a></p>
+on the replication target ([19.0, 21.7]). Both intervals exceeded the study&#39;s 3-point margin.</p>
+<p>The repairs from donor initialization and scalar-only fitting preserved the German effect and passed the other readout checks. Other coefficients could recover more under the same repair size limit. <a href="../repair-transfer/index.html#sec-app-checks">Expanded scalar search</a></p>
 </section>
 <section id="the-donor-helps-most-when-fitting-is-constrained" class="level2">
 <h2 class="anchored" data-anchor-id="the-donor-helps-most-when-fitting-is-constrained">The donor start helps most in short, low-data runs</h2>
-<p>With <strong>256 fit tokens and a 50-step cap</strong>, donor initialization led the first fresh start by <strong>4.4</strong> and <strong>4.1 percentage points</strong> on the primary and replication targets. At <strong>2,048 tokens and a 600-step cap</strong>, the leads fell to <strong>1.1</strong> and <strong>1.4 points</strong>. The smaller budget included one fresh seed.</p>
-<p>Across the regular search, scalar-only recovery stayed within <strong>86.9–87.4%</strong> on the primary target and <strong>76.3–77.4%</strong> on replication.</p>
+<p>With <strong>256 fit tokens and a 50-step cap</strong>, donor initialization led fresh fitting by <strong>4.4</strong> and <strong>4.1 percentage points</strong> on the primary and replication targets. At <strong>2,048 fit tokens and a 600-step cap</strong>, the leads fell to <strong>1.1</strong> and <strong>1.4 points</strong>. The smaller budget included one fresh-fitting seed, and the leads at the larger budget are measured against the first of two seeds.</p>
+<p>Across the regular search, recovery from scalar-only fitting stayed within <strong>86.9–87.4%</strong> on the primary target and <strong>76.3–77.4%</strong> on the replication target.</p>
 <section class="explainer-interactive repair-budget" id="repair-budget-interactive" aria-label="Donor recovery compared with the first fresh start" hidden>
   <figure class="explainer-figure figure" aria-labelledby="repair-budget-caption">
-    <figcaption id="repair-budget-caption">Donor minus first fresh start (percentage points). Columns give the step cap per run.</figcaption>
+    <figcaption id="repair-budget-caption">Donor initialization minus fresh fitting (percentage points). Columns give the step cap per run.</figcaption>
     <div id="repair-budget-panels" class="repair-panel-pair"></div>
   </figure>
   <p id="repair-budget-selected" class="repair-inspection" aria-live="polite" aria-atomic="true"></p>
   <div id="repair-budget-detail" class="explainer-data-table"></div>
 </section>
 <div id="repair-budget-fallback">
-  <p>At 256 fit tokens and a 50-step cap, the donor start recovered 97.0% and 96.7%, with the fresh
-  start at 92.6% on both targets. <a href="index.html#sec-warm">Results across fitting budgets</a></p>
+  <p>At 256 fit tokens and a 50-step cap, donor initialization recovered 97.0% on the primary target
+  and 96.7% on the replication target, compared with 92.6% for fresh fitting on both targets. <a href="index.html#sec-warm">Results across fitting budgets</a></p>
 </div>
 <p><a href="../repair-transfer/index.html#sec-setup">Methods</a> and <a href="../repair-transfer/index.html#sec-limits">study limitations</a> in the paper.</p>
 <script id="repair-explainer-data" type="application/json">
@@ -6202,7 +6202,7 @@ on replication ([19.0, 21.7]). Both intervals exceeded the study&#39;s 3-point m
   const METHODS = {
     strengths: { label: "Expanded scalar search", color: "#52514e" },
     donor_init: { label: "Donor initialization", color: "#2364a5" },
-    fresh: { label: "First fresh start", color: "#a54520" }
+    fresh: { label: "Fresh fitting", color: "#a54520" }
   };
   const LOSS_AXIS_MAX = 0.20;
   const pct = value => (value * 100).toFixed(1);
@@ -6284,7 +6284,7 @@ on replication ([19.0, 21.7]). Both intervals exceeded the study&#39;s 3-point m
     document.getElementById("repair-full-primary").textContent =
       `Donor initialization improved recovery over the expanded scalar search by ${pct(primary.diff)} percentage ` +
       `points on the primary target (95% paired interval ${interval(primary.ci)}) and ${pct(replication.diff)} points ` +
-      `on replication (${interval(replication.ci)}). Both intervals exceeded the study's ${primary.margin * 100}-point margin.`;
+      `on the replication target (${interval(replication.ci)}). Both intervals exceeded the study's ${primary.margin * 100}-point margin.`;
     inspect("donor_init");
     chart.hidden = false;
     document.getElementById("repair-full-data").open = false;
@@ -6327,7 +6327,7 @@ on replication ([19.0, 21.7]). Both intervals exceeded the study&#39;s 3-point m
       for (const [key, name] of [
         ["strengths", "Scalar-only recovery"],
         ["donor", "Donor recovery"],
-        ["fresh", "First fresh recovery"],
+        ["fresh", "Fresh-fitting recovery"],
         ["gap", "Donor advantage"]
       ]) {
         const row = body.insertRow();
