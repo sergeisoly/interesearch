@@ -4,7 +4,7 @@
   const METHODS = {
     strengths: { label: "Expanded scalar search", color: "#52514e" },
     donor_init: { label: "Donor initialization", color: "#2364a5" },
-    fresh: { label: "First fresh start", color: "#a54520" }
+    fresh: { label: "Fresh fitting", color: "#a54520" }
   };
   const LOSS_AXIS_MAX = 0.20;
   const pct = value => (value * 100).toFixed(1);
@@ -86,7 +86,7 @@
     document.getElementById("repair-full-primary").textContent =
       `Donor initialization improved recovery over the expanded scalar search by ${pct(primary.diff)} percentage ` +
       `points on the primary target (95% paired interval ${interval(primary.ci)}) and ${pct(replication.diff)} points ` +
-      `on replication (${interval(replication.ci)}). Both intervals exceeded the study's ${primary.margin * 100}-point margin.`;
+      `on the replication target (${interval(replication.ci)}). Both intervals exceeded the study's ${primary.margin * 100}-point margin.`;
     inspect("donor_init");
     chart.hidden = false;
     document.getElementById("repair-full-data").open = false;
@@ -129,7 +129,7 @@
       for (const [key, name] of [
         ["strengths", "Scalar-only recovery"],
         ["donor", "Donor recovery"],
-        ["fresh", "First fresh recovery"],
+        ["fresh", "Fresh-fitting recovery"],
         ["gap", "Donor advantage"]
       ]) {
         const row = body.insertRow();

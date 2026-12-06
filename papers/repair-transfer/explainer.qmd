@@ -29,15 +29,15 @@ budget, a repair trained from scratch nearly caught up.
 
 ## Three ways to fit a repair {#the-same-starting-repair-two-ways-to-reuse-it}
 
-The two **targets** reuse a repair learned on one earlier fine-tune, the **donor**. All three
+The **primary target** and the **replication target** reuse a repair learned on one earlier fine-tune, the **donor**. All three
 fine-tunes used the same base model and recipe, with different seeds and samples of Europarl text.
 
-The repair adds a **rank-one update** $E=ba^\top$ to each of 24 weight matrices. The input vector $a$
-reads one scalar $a^\top x$ from $x$. The output vector $b$ writes the correction $Ex=b(a^\top x)$.
+The repair adds a **rank-one update** $E=ba^\top$ to each of 24 weight matrices, in which the input
+vector $a$ reads one scalar $a^\top x$ from $x$ and the output vector $b$ writes the correction $Ex=b(a^\top x)$.
 
-- **Scalar-only fitting** learns one multiplier per matrix to rescale or reverse the donor’s correction along the same line.
+- **Scalar-only fitting** learns one multiplier per matrix to scale or reverse the donor’s correction along the same line.
 - **Donor initialization** refits both vectors from their donor values. Their lengths and directions can change.
-- **Fresh initialization** also fits both vectors. It starts with a random input vector and a zero output vector in each matrix.
+- **Fresh fitting** also trains both vectors. It starts with a random input vector and a zero output vector in each matrix.
 
 ```{=html}
 <link rel="stylesheet" href="repair-method.css">
@@ -45,9 +45,9 @@ reads one scalar $a^\top x$ from $x$. The output vector $b$ writes the correctio
   <figcaption id="repair-transfer-diagram-caption">In this example, <i>x</i> is fixed and <i>a</i> has unit length.</figcaption>
   <div id="repair-method-live" hidden>
     <div class="explainer-method-controls" role="group" aria-label="Repair fitting method" id="repair-method-controls">
-      <button type="button" data-repair-method="strengths" aria-pressed="true">Scalar coefficients only</button>
+      <button type="button" data-repair-method="strengths" aria-pressed="true">Scalar-only fitting</button>
       <button type="button" data-repair-method="donor_init" aria-pressed="false">Donor initialization</button>
-      <button type="button" data-repair-method="fresh" aria-pressed="false">Fresh initialization</button>
+      <button type="button" data-repair-method="fresh" aria-pressed="false">Fresh fitting</button>
     </div>
     <p id="repair-method-copy" aria-live="polite"></p>
     <div class="repair-method-sliders">
@@ -90,18 +90,18 @@ reads one scalar $a^\top x$ from $x$. The output vector $b$ writes the correctio
 the base model’s level. I evaluated the selected repairs on **92 Europarl session dates** separate from
 fitting and checkpoint selection.
 
-At each budget, the methods use the same fitting text. **Fit tokens** count distinct prediction positions.
-A step cap sets the latest checkpoint eligible for selection.
+At each budget, the methods use the same fitting text, measured in **fit tokens** (distinct prediction
+positions); a step cap sets the latest checkpoint eligible for selection.
 
 ```{=html}
 <figure class="explainer-figure repair-results" aria-labelledby="repair-full-caption">
-  <figcaption id="repair-full-caption">Dutch loss above baseline (nat/token) and recovery (%) at 2,048 fit tokens. Regular runs had a 600-step cap. Scalar fitting had two additional runs.</figcaption>
+  <figcaption id="repair-full-caption">Dutch loss above baseline (nat/token) and recovery (%) at 2,048 fit tokens, with a 600-step cap for regular runs. The expanded scalar search added two runs to scalar-only fitting; fresh fitting shows the first of the two seeds run at this budget.</figcaption>
   <div id="repair-full-chart" hidden>
     <p class="repair-loss-key">Zero = base model. Dashed line = unrepaired fine-tune.</p>
     <div class="repair-loss-controls" role="group" aria-label="Inspect a repair on both targets">
       <button type="button" data-repair-inspect="strengths" aria-pressed="false">Expanded scalar search</button>
       <button type="button" data-repair-inspect="donor_init" aria-pressed="true">Donor initialization</button>
-      <button type="button" data-repair-inspect="fresh" aria-pressed="false">First fresh start</button>
+      <button type="button" data-repair-inspect="fresh" aria-pressed="false">Fresh fitting</button>
     </div>
     <div id="repair-loss-panels" class="repair-panel-pair"></div>
     <p id="repair-loss-detail" class="repair-inspection" aria-live="polite" aria-atomic="true"></p>
@@ -116,41 +116,41 @@ A step cap sets the latest checkpoint eligible for selection.
         <tr><th scope="row">Unrepaired fine-tune</th><td>0.1867</td><td>0.1891</td></tr>
         <tr><th scope="row">Expanded scalar search</th><td>0.0245<br>86.9% [85.5, 88.3]</td><td>0.0409<br>78.4% [76.7, 80.0]</td></tr>
         <tr><th scope="row">Donor initialization</th><td>0.0033<br>98.2% [97.6, 98.9]</td><td>0.0024<br>98.8% [98.1, 99.4]</td></tr>
-        <tr><th scope="row">First fresh start</th><td>0.0053<br>97.2% [96.5, 97.8]</td><td>0.0050<br>97.4% [96.7, 98.0]</td></tr>
+        <tr><th scope="row">Fresh fitting</th><td>0.0053<br>97.2% [96.5, 97.8]</td><td>0.0050<br>97.4% [96.7, 98.0]</td></tr>
       </tbody>
     </table>
   </details>
 </figure>
 <p id="repair-full-primary" class="explainer-finding">Donor initialization improved recovery over the expanded scalar
 search by 11.3 percentage points on the primary target (95% paired interval [10.0, 12.7]) and 20.4 points
-on replication ([19.0, 21.7]). Both intervals exceeded the study's 3-point margin.</p>
+on the replication target ([19.0, 21.7]). Both intervals exceeded the study's 3-point margin.</p>
 ```
 
-The donor-initialized and scalar-only repairs preserved the German effect and passed the other readout
+The repairs from donor initialization and scalar-only fitting preserved the German effect and passed the other readout
 checks. Other coefficients could recover more under the same repair size limit. [Expanded scalar search](index.qmd#sec-app-checks)
 
 ## The donor start helps most in short, low-data runs {#the-donor-helps-most-when-fitting-is-constrained}
 
-With **256 fit tokens and a 50-step cap**, donor initialization led the first fresh start by **4.4** and
-**4.1 percentage points** on the primary and replication targets. At **2,048 tokens and a 600-step cap**,
-the leads fell to **1.1** and **1.4 points**. The smaller budget included one fresh seed.
+With **256 fit tokens and a 50-step cap**, donor initialization led fresh fitting by **4.4** and
+**4.1 percentage points** on the primary and replication targets. At **2,048 fit tokens and a 600-step cap**,
+the leads fell to **1.1** and **1.4 points**. The smaller budget included one fresh-fitting seed.
 
-Across the regular search, scalar-only recovery stayed within **86.9–87.4%** on the primary target
-and **76.3–77.4%** on replication.
+Across the regular search, recovery from scalar-only fitting stayed within **86.9–87.4%** on the primary target
+and **76.3–77.4%** on the replication target.
 
 ```{=html}
 <section class="explainer-interactive repair-budget" id="repair-budget-interactive"
   aria-label="Donor recovery compared with the first fresh start" hidden>
   <figure class="explainer-figure" aria-labelledby="repair-budget-caption">
-    <figcaption id="repair-budget-caption">Donor minus first fresh start (percentage points). Columns give the step cap per run.</figcaption>
+    <figcaption id="repair-budget-caption">Donor initialization minus fresh fitting (percentage points). Columns give the step cap per run.</figcaption>
     <div id="repair-budget-panels" class="repair-panel-pair"></div>
   </figure>
   <p id="repair-budget-selected" class="repair-inspection" aria-live="polite" aria-atomic="true"></p>
   <div id="repair-budget-detail" class="explainer-data-table"></div>
 </section>
 <div id="repair-budget-fallback">
-  <p>At 256 fit tokens and a 50-step cap, the donor start recovered 97.0% and 96.7%, with the fresh
-  start at 92.6% on both targets. <a href="index.html#sec-warm">Results across fitting budgets</a></p>
+  <p>At 256 fit tokens and a 50-step cap, donor initialization recovered 97.0% on the primary target
+  and 96.7% on the replication target, compared with 92.6% for fresh fitting on both targets. <a href="index.html#sec-warm">Results across fitting budgets</a></p>
 </div>
 ```
 
